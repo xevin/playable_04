@@ -1,51 +1,9 @@
 import { gsap } from "gsap/gsap-core"
 import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js"
 import Gui from "./gui"
-
-let firstRollResult = [
-  [
-    "pentagon",
-    "hexagon",
-    "crown",
-    "trianglePurple",
-    "crown",
-  ],
-  [
-    "triangleGreen",
-    "rect",
-    "watch",
-    "pentagon",
-    "scatter",
-  ],
-  [
-    "pentagon",
-    "hexagon",
-    "crown",
-    "ring",
-    "bowl",
-  ],
-  [
-    "scatter",
-    "triangleGreen",
-    "bowl",
-    "watch",
-    "pentagon",
-  ],
-  [
-    "watch",
-    "scatter",
-    "trianglePurple",
-    "rect",
-    "bowl",
-  ],
-  [
-    "crown",
-    "hexagon",
-    "crown",
-    "trianglePurple",
-    "ring",
-  ],
-]
+import { ROLL_RESULTS, FREE_SPINS } from "./config"
+import NiceModal from "./nice_modal"
+import SensationalModal from "./sensational_modal";
 
 const ITEM_NAMES = [
   "scatter",
@@ -61,9 +19,12 @@ const ITEM_NAMES = [
 ]
 
 export default class GameScene extends Container {
+  // колонки предметов
   columns = []
+  // рамки предметов
+  frames = []
   columnY = -560
-  freeSpin = 5
+  freeSpin = FREE_SPINS
 
   constructor(props) {
     super()
@@ -117,6 +78,7 @@ export default class GameScene extends Container {
     this.gui = new Gui(props)
     this.gui.position.y = 250
     this.addChild(this.gui)
+    this.gui.setValue("spin", this.freeSpin, "")
 
     this.buttonContainer = new Container({
       label: "ButtonContainer",
@@ -160,7 +122,7 @@ export default class GameScene extends Container {
   }
 
   async onStartButtonPressed() {
-    this.columns = this.rollStage(firstRollResult)
+    this.columns = this.rollStage(ROLL_RESULTS[0])
     this.freeSpin -= 1
     this.gui.setValue("spin", this.freeSpin, "")
     this.startButton.eventMode = "none"
@@ -175,7 +137,7 @@ export default class GameScene extends Container {
     })
     this.startButtonAnimation.kill()
 
-    let tl2 = gsap.timeline().delay(4)
+    let tl2 = gsap.timeline().delay(3.5)
     tl2.to(this.startButton, {
       alpha: 0,
       stagger: {
@@ -199,24 +161,12 @@ export default class GameScene extends Container {
 
     tl2.play()
     await tl2
-
-    this.rerollButtonAnimation = gsap.to(this.rerollButton.scale, {
-      x: 1.1,
-      y: 1.1,
-      yoyo: true,
-      repeat: -1,
-      ease: "sine.inOut",
-    })
+    this.activateRerollButton()
   }
 
-  onRerollButtonPressed() {
+  async onRerollButtonPressed() {
     console.log("reroll pressed")
 
-    // this.columns = this.rollStage(firstRollResult)
-    this.freeSpin -= 1
-    this.gui.setValue("spin", this.freeSpin, "")
-
-    this.rerollButton.eventMode = "none"
     gsap.to(this.rerollButton.scale, {
       x: 0.9,
       y: 0.9,
@@ -226,6 +176,130 @@ export default class GameScene extends Container {
       duration: 0.1,
     })
     this.rerollButtonAnimation.kill()
+    this.rerollButton.eventMode = "none"
+
+    let rollIndex = FREE_SPINS - this.freeSpin
+    this.freeSpin -= 1
+    this.gui.setValue("spin", this.freeSpin, "")
+
+    await this.removeStage(this.columns)
+    this.columns = []
+    this.columns = this.rollStage(ROLL_RESULTS[rollIndex])
+    this.rerollButton.eventMode = "none"
+
+    if (this.freeSpin === 3) {
+      setTimeout(async () => {
+        await this.createItemFrames()
+        gsap.to(this.rerollButton, {
+          alpha: 0,
+        })
+        await this.showNiceModal()
+      }, 3200)
+    // } else if (this.freeSpin === 2) {
+    } else if (this.freeSpin === 1) {
+      setTimeout(async () => {
+        await this.createItemFrames()
+        gsap.to(this.rerollButton, {
+          alpha: 0,
+        })
+        await this.showSensationalModal()
+      }, 3200)
+    } else {
+      setTimeout(() => {
+        this.activateRerollButton()
+      }, 3000)
+    }
+  }
+
+  async showNiceModal() {
+    console.log("show NICE modal")
+    this.niceModal = new NiceModal({
+      app: this.app,
+      assets: this.assets,
+    })
+    this.addChild(this.niceModal)
+    this.niceModal.deactivate()
+    this.niceModal.zIndex = 1000
+    await this.niceModal.play()
+
+    setTimeout(async () => {
+      let tl = gsap.timeline()
+      tl.to(this.niceModal, {
+        alpha: 0,
+        stagger: {
+          onComplete: () => {
+            this.niceModal.deactivate()
+          }
+        }
+      })
+
+      await tl
+      this.gui.setValue("balance", 1000)
+      this.removeFrames()
+      this.activateRerollButton()
+    }, 1500)
+  }
+
+  async showSensationalModal() {
+    console.log("show Sensational modal")
+    this.sensationalModal = new SensationalModal({
+      app: this.app,
+      assets: this.assets,
+    })
+    this.addChild(this.sensationalModal)
+    this.sensationalModal.deactivate()
+    this.sensationalModal.zIndex = 1000
+    await this.sensationalModal.play()
+  }
+
+  activateRerollButton() {
+    gsap.to(this.rerollButton, {
+      alpha: 1
+    })
+    this.rerollButton.eventMode = "static"
+    this.rerollButtonAnimation = gsap.fromTo(this.rerollButton.scale,
+      {
+        x: 1,
+        y: 1,
+      },
+      {
+        x: 1.1,
+        y: 1.1,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+      }
+    )
+  }
+
+  async createItemFrames() {
+    let tl = gsap.timeline()
+    for(let i=0; i<this.columns.length; i++) {
+      let column = this.columns[i]
+      for(let j=0; j<column.length; j++) {
+        let item = column[j]
+        let frame = new Sprite({
+          texture: this.assets.itemFrame,
+          x: item.position.x,
+          y: item.position.y,
+          anchor: 0.5
+        })
+        tl.to(item.scale, {
+          x: 1.1,
+          y: 1.1,
+          yoyo: true,
+          repeat: 1,
+          stagger: {
+            onStart: () => {
+              this.addChild(frame)
+            }
+          }
+        }, "<+=0.01")
+        this.frames.push(frame)
+      }
+    }
+
+    await tl
   }
 
   createItemTextures() {
@@ -256,6 +330,7 @@ export default class GameScene extends Container {
     })
   }
 
+  // прокрутка одной колонки
   rollOneColumn(x, y, names) {
     let tl = gsap.timeline()
     let createdItems = []
@@ -275,29 +350,17 @@ export default class GameScene extends Container {
       tl.to(item, {
         y: item.position.y + pathLength,
         duration: 0.5,
-        ease: "none",
+        // ease: "none",
         // ease: "power1.inOut",
-        // ease: "sine.inOut",
-      }, "-=0.45")
+        // ease: "elastic.out(1.2,0.75)",
+        ease: "sine.inOut",
+      }, "<+=15%")
     })
+
     return createdItems
   }
 
-  removeItems(itemList) {
-    itemList.forEach(item => {
-      gsap.to(item, {
-        y: item.position.y + 1000,
-        alpha: 0,
-        duration: 1,
-        stagger: {
-          onComplete: () => {
-            item.destroy()
-          }
-        }
-      })
-    })
-  }
-
+  // прокрутка всех столбиков
   rollStage(data) {
     let columns = []
     let positions = [-410, -240, -70, 90, 250, 420]
@@ -316,6 +379,53 @@ export default class GameScene extends Container {
     }
 
     return columns
+  }
+
+  // удаление колонки
+  async removeColumn(itemList) {
+    let tl = gsap.timeline()
+
+    itemList.forEach(item => {
+      tl.to(item, {
+        y: item.position.y + 600,
+        alpha: 0,
+        duration: 0.6,
+        stagger: {
+          onComplete: () => {
+            item.destroy()
+          }
+        }
+      }, "<+=15%")
+    })
+
+    await tl
+  }
+
+  async removeStage(columnList) {
+    let tl = gsap.timeline()
+    let rc = []
+    for(let i=0; i<columnList.length; i++) {
+      tl.call(() => {
+        rc.push(this.removeColumn(columnList[i]))
+      }, null, "<+=0.2")
+    }
+
+    await tl
+    await Promise.all(rc)
+  }
+
+  removeFrames() {
+    let tl = gsap.timeline()
+    this.frames.forEach(frame => {
+      tl.to(frame, {
+        alpha: 0,
+        stagger: {
+          onComplete: () => {
+            frame.destroy()
+          }
+        }
+      }, "<+=10%")
+    })
   }
 
   resize(data) {

@@ -1,4 +1,4 @@
-import { Texture } from "pixi.js";
+import { Graphics, Texture } from "pixi.js";
 
 export function parseDecimal(value) {
   return parseInt(value, 10)
@@ -165,4 +165,11 @@ export async function loadCustomFont(fontFamily, fontBase64Data) {
       resolve(false);
     }
   });
+}
+
+export function createRect(x, y, width, height, color="#FFFFFF") {
+  let r = new Graphics()
+  r.rect(x, y, width, height)
+  r.fill(color)
+  return r
 }
