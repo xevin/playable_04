@@ -70,13 +70,6 @@ export default class GameScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.bg = new Sprite({
-      label: "Background",
-      texture: this.assets.background,
-      anchor: 0.5
-    })
-    this.addChild(this.bg)
-
     this.logo = new Sprite({
       label: "OlympLogo",
       texture: this.assets.olympLogo,

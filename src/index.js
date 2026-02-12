@@ -1,4 +1,4 @@
-import { Application } from "pixi.js"
+import { Application, Sprite } from "pixi.js"
 import Config from "./config"
 import { assetsLoad, loadFonts } from "./assets"
 import GameScene from "./game";
@@ -28,6 +28,13 @@ const initApp = async () => {
     assets,
   }
 
+  let background = new Sprite({
+    label: "Background",
+    texture: props.assets.background,
+    anchor: 0.5
+  })
+  app.stage.addChild(background)
+
   let game = new GameScene(props)
   app.stage.addChild(game)
 
@@ -45,6 +52,8 @@ const initApp = async () => {
       height,
       scaleH: screenScaleH,
       scaleW: screenScaleW,
+      scaleContain: Math.min(screenScaleW, screenScaleH),
+      scaleCover: Math.max(screenScaleW, screenScaleH),
     }
 
     if (resizeData.isPortrait) {
@@ -59,6 +68,7 @@ const initApp = async () => {
     app.stage.position.x = width / 2 //(width - Config.width * screenScale) / 2
     app.stage.position.y = height / 2 //(height - Config.height * screenScale) / 2
 
+    background.scale.set(resizeData.scaleCover)
     game.resize(resizeData)
   }
 
