@@ -3,7 +3,9 @@ import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js"
 import Gui from "./gui"
 import { ROLL_RESULTS, FREE_SPINS } from "./config"
 import NiceModal from "./nice_modal"
-import SensationalModal from "./sensational_modal";
+import SensationalModal from "./sensational_modal"
+import { sounds } from "./assets"
+import { Howl } from "howler"
 
 const ITEM_NAMES = [
   "scatter",
@@ -30,6 +32,29 @@ export default class GameScene extends Container {
     super()
     this.app = props.app
     this.assets = props.assets
+
+    this.niceWinSound = new Howl({
+      src: [ sounds.niceWin ],
+      html5: true,
+      volume: 1,
+    })
+    this.rollSound = new Howl({
+      src: [ sounds.roll ],
+      html5: true,
+      rate: 0.87,
+      volume: 0.6,
+    })
+    this.combinationSound = new Howl({
+      src: [ sounds.combination ],
+      html5: true,
+      rate: 1.9,
+      volume: 0.8,
+    })
+    this.winSound = new Howl({
+      src: [ sounds.win ],
+      html5: true,
+      volume: 0.4,
+    })
 
     this.logo = new Sprite({
       label: "OlympLogo",
@@ -122,6 +147,7 @@ export default class GameScene extends Container {
   }
 
   async onStartButtonPressed() {
+    this.rollSound.play()
     this.columns = this.rollStage(ROLL_RESULTS[0])
     this.freeSpin -= 1
     this.gui.setValue("spin", this.freeSpin, "")
@@ -175,7 +201,9 @@ export default class GameScene extends Container {
       ease: "sine.inOut",
       duration: 0.1,
     })
-    this.rerollButtonAnimation.kill()
+    if(this.rerollButtonAnimation) {
+      this.rerollButtonAnimation.kill()
+    }
     this.rerollButton.eventMode = "none"
 
     let rollIndex = FREE_SPINS - this.freeSpin
@@ -184,11 +212,12 @@ export default class GameScene extends Container {
 
     await this.removeStage(this.columns)
     this.columns = []
+    this.rollSound.play()
     this.columns = this.rollStage(ROLL_RESULTS[rollIndex])
-    this.rerollButton.eventMode = "none"
 
     if (this.freeSpin === 3) {
       setTimeout(async () => {
+        this.combinationSound.play()
         await this.createItemFrames()
         gsap.to(this.rerollButton, {
           alpha: 0,
@@ -198,6 +227,7 @@ export default class GameScene extends Container {
     // } else if (this.freeSpin === 2) {
     } else if (this.freeSpin === 1) {
       setTimeout(async () => {
+        this.combinationSound.play()
         await this.createItemFrames()
         gsap.to(this.rerollButton, {
           alpha: 0,
@@ -220,6 +250,7 @@ export default class GameScene extends Container {
     this.addChild(this.niceModal)
     this.niceModal.deactivate()
     this.niceModal.zIndex = 1000
+    this.niceWinSound.play()
     await this.niceModal.play()
 
     setTimeout(async () => {
@@ -249,6 +280,7 @@ export default class GameScene extends Container {
     this.addChild(this.sensationalModal)
     this.sensationalModal.deactivate()
     this.sensationalModal.zIndex = 1000
+    this.winSound.play()
     await this.sensationalModal.play()
   }
 
