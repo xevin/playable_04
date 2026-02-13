@@ -4,6 +4,7 @@ import { InstallManager } from "./components/InstallManager";
 import Modal from "./modal"
 import { goldGradient } from "./config"
 import Paper from "./paper"
+import { triggerSDKDownload } from "./utils";
 
 
 export default class SensationalModal extends Modal {
@@ -85,7 +86,8 @@ export default class SensationalModal extends Modal {
       repeat: 1,
       duration: 0.15,
     })
-    await this.installManager.triggerSDKDownload()
+    // await this.installManager.triggerSDKDownload()
+    triggerSDKDownload()
   }
 
   async play() {

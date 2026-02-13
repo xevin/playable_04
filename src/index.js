@@ -2,7 +2,6 @@ import { Application, Sprite } from "pixi.js"
 import Config from "./config"
 import { assetsLoad, loadFonts } from "./assets"
 import GameScene from "./game";
-import Gui from "./gui";
 
 
 const initApp = async () => {
@@ -12,7 +11,8 @@ const initApp = async () => {
   await app.init({
     background: Config.backgroundColor,
     resizeTo: window,
-    height: Config.height
+    height: Config.height,
+    antialias: true,
   });
   gameWrapper.appendChild(app.canvas)
 
@@ -37,6 +37,21 @@ const initApp = async () => {
 
   let game = new GameScene(props)
   app.stage.addChild(game)
+
+  background.eventMode = "static"
+  background.on("pointerdown", () => {
+    game.startMusic()
+  })
+
+  window.addEventListener("blur", () => {
+    game.stopMusic()
+  })
+
+  // window.addEventListener("focus", () => {
+  //   setTimeout(() => {
+  //     game.startMusic()
+  //   }, 50)
+  // })
 
   function resize() {
     let width = gameWrapper.offsetWidth;

@@ -14,7 +14,7 @@ export default {
   }
 }
 
-export const FREE_SPINS = 5
+export const FREE_SPINS = 4
 
 export let firstRollResult = [
   [
@@ -152,7 +152,7 @@ export let allScatters = [
 export const ROLL_RESULTS = [
   firstRollResult,
   allRings,
-  firstRollResult,
+  // firstRollResult,
   allScatters,
 ]
 

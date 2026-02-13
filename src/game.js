@@ -27,6 +27,7 @@ export default class GameScene extends Container {
   frames = []
   columnY = -560
   freeSpin = FREE_SPINS
+  isMusicPlayed = false
 
   constructor(props) {
     super()
@@ -55,6 +56,11 @@ export default class GameScene extends Container {
       html5: true,
       volume: 0.4,
     })
+    this.music = new Howl({
+      src: [ sounds.music ],
+      html5: true,
+      volume: 0.3,
+    })
 
     this.logo = new Sprite({
       label: "OlympLogo",
@@ -65,21 +71,26 @@ export default class GameScene extends Container {
     })
     this.addChild(this.logo)
 
-    this.zeus = new Sprite({
-      label: "Zeus",
-      texture: this.assets.zeus,
-      anchor: 0.5,
+    this.zeusContainer = new Container({
       x: 260,
       y: -468,
     })
-    this.addChild(this.zeus)
-    gsap.to(this.zeus, {
-      y: this.zeus.position.y + 30,
+    let zeus = new Sprite({
+      label: "Zeus",
+      texture: this.assets.zeus,
+      anchor: 0.5,
+    })
+
+    gsap.to(zeus, {
+      y: zeus.position.y + 30,
       yoyo: true,
       repeat: -1,
       ease: "sine.inOut",
       duration: 1.2,
     })
+    this.zeusContainer.addChild(zeus)
+    this.addChild(this.zeusContainer)
+
 
     // -- Game Field
     this.gameField = new Sprite({
@@ -144,9 +155,28 @@ export default class GameScene extends Container {
 
     // -- GameItems
     this.itemTextures = this.createItemTextures()
+
+    this.sensationalModal = new SensationalModal({
+      app: this.app,
+      assets: this.assets,
+    })
+    this.sensationalModal.visible = false
+  }
+
+  startMusic() {
+    if (!this.isMusicPlayed) {
+      this.music.play()
+      this.isMusicPlayed = true
+    }
+  }
+
+  stopMusic() {
+    this.isMusicPlayed = false
+    this.music.stop()
   }
 
   async onStartButtonPressed() {
+    this.startMusic()
     this.rollSound.play()
     this.columns = this.rollStage(ROLL_RESULTS[0])
     this.freeSpin -= 1
@@ -215,7 +245,7 @@ export default class GameScene extends Container {
     this.rollSound.play()
     this.columns = this.rollStage(ROLL_RESULTS[rollIndex])
 
-    if (this.freeSpin === 3) {
+    if (this.freeSpin === 2) {
       setTimeout(async () => {
         this.combinationSound.play()
         await this.createItemFrames()
@@ -224,7 +254,6 @@ export default class GameScene extends Container {
         })
         await this.showNiceModal()
       }, 3200)
-    // } else if (this.freeSpin === 2) {
     } else if (this.freeSpin === 1) {
       setTimeout(async () => {
         this.combinationSound.play()
@@ -273,10 +302,8 @@ export default class GameScene extends Container {
 
   async showSensationalModal() {
     console.log("show Sensational modal")
-    this.sensationalModal = new SensationalModal({
-      app: this.app,
-      assets: this.assets,
-    })
+
+    this.sensationalModal.visible = true
     this.addChild(this.sensationalModal)
     this.sensationalModal.deactivate()
     this.sensationalModal.zIndex = 1000
@@ -461,6 +488,27 @@ export default class GameScene extends Container {
   }
 
   resize(data) {
-    this.scale.set(data.scaleW)
+    if(data.isPortrait) {
+      this.scale.set(data.scaleW)
+      this.zeusContainer.position.x = 260
+      this.zeusContainer.position.y = -468
+      this.position.y = 0
+      this.logo.position.x = -240
+      this.logo.position.y = -760
+
+      this.sensationalModal.position.y = 0
+    } else {
+      this.scale.set(data.scaleH / 0.65)
+      this.position.y = -10
+      this.zeusContainer.position.x = 760
+      this.zeusContainer.position.y = 0
+      this.startButton.position.y = -120
+      this.rerollButton.position.y = -90
+
+      this.logo.position.x = -770
+      this.logo.position.y = -100
+
+      this.sensationalModal.position.y = -278
+    }
   }
 }

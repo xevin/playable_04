@@ -82,8 +82,8 @@ export function triggerSDKDownload() {
     }
   } else if (window.CTAsdk?.install) {
     window.CTAsdk.install();
-  } else if (window.fbPlayableAd?.onCTAClick) {
-    window.fbPlayableAd.onCTAClick();
+  } else if (window.FbPlayableAd?.onCTAClick) {
+    window.FbPlayableAd.onCTAClick()
   } else {
     const url = getPlatformSpecificUrl(googlePlayUrl, appStoreUrl, isAndroid, isIOS);
 
