@@ -12,6 +12,7 @@ export default class SensationalModal extends Modal {
     super(props)
     this.app = props.app
     this.assets = props.assets
+    this.label = "SensationalModal"
 
     this.props = {...props}
 
@@ -69,7 +70,6 @@ export default class SensationalModal extends Modal {
       y: 768,
       alpha: 0,
     })
-    this.installButton.eventMode = "static"
     this.installButton.on("pointerdown", () => {
       this.onInstallPressed()
     })
@@ -78,7 +78,6 @@ export default class SensationalModal extends Modal {
   }
 
   async onInstallPressed() {
-    console.log("install pressed")
     gsap.to(this.installButton.scale, {
       x: 0.95,
       y: 0.95,
@@ -86,7 +85,6 @@ export default class SensationalModal extends Modal {
       repeat: 1,
       duration: 0.15,
     })
-    // await this.installManager.triggerSDKDownload()
     triggerSDKDownload()
   }
 
@@ -113,6 +111,11 @@ export default class SensationalModal extends Modal {
 
     tl2.to(this.installButton, {
       alpha: 1,
+      stagger: {
+        onStart: () => {
+          this.installButton.eventMode = "static"
+        }
+      }
     })
     tl2.to(this.installButton.scale, {
       x: 1.1,

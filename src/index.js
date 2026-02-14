@@ -1,7 +1,11 @@
 import { Application, Sprite } from "pixi.js"
 import Config from "./config"
 import { assetsLoad, loadFonts } from "./assets"
-import GameScene from "./game";
+import GameScene from "./game"
+import Gui from "./gui"
+import NiceModal from "./nice_modal"
+import SensationalModal from "./sensational_modal"
+import { createRect } from "./utils"
 
 
 const initApp = async () => {
@@ -35,7 +39,90 @@ const initApp = async () => {
   })
   app.stage.addChild(background)
 
-  let game = new GameScene(props)
+  let gameFieldMask = createRect(-506, -550, 1012, 650)
+
+  let gui = new Gui(props)
+  let game = new GameScene({
+    ...props,
+    treeData: [
+      {
+        type: "Sprite",
+        label: "OlympusLogo",
+        props: {
+          texture: assets.olympLogo,
+          anchor: 0.5,
+          x: -240,
+          y: -760,
+        }
+      },
+      {
+        type: "Container",
+        label: "ZeusPosition",
+        props: {
+          x: 260,
+          y: -468,
+        },
+        children: [
+          {
+            type: "Sprite",
+            props: {
+              label: "Zeus",
+              texture: assets.zeus,
+              anchor: 0.5,
+            }
+          }
+        ]
+      },
+      {
+        type: "Sprite",
+        props: {
+          label: "GameField",
+          texture: assets.gameField,
+          y: -200,
+          anchor: 0.5
+        }
+      },
+      gameFieldMask,
+      {
+        type: "Container",
+        label: "GameFieldContainer",
+        props: {
+          mask: gameFieldMask
+        }
+      },
+      gui,
+      {
+        label: "ButtonContainer",
+        type: "Container",
+        props: {
+          y: 600,
+        },
+        children: [
+          {
+            label: "StartButton",
+            type: "Sprite",
+            props: {
+              texture: assets.startButton,
+              anchor: 0.5,
+              eventMode: "static",
+            }
+          },
+          {
+            label: "RerollButton",
+            type: "Sprite",
+            props: {
+              texture: assets.rerollButton,
+              anchor: 0.5,
+              alpha: 0,
+              visible: false
+            }
+          }
+        ]
+      },
+      new SensationalModal(props),
+      new NiceModal(props),
+    ]
+  })
   app.stage.addChild(game)
 
   background.eventMode = "static"
@@ -46,12 +133,6 @@ const initApp = async () => {
   window.addEventListener("blur", () => {
     game.stopMusic()
   })
-
-  // window.addEventListener("focus", () => {
-  //   setTimeout(() => {
-  //     game.startMusic()
-  //   }, 50)
-  // })
 
   function resize() {
     let width = gameWrapper.offsetWidth;

@@ -14,6 +14,7 @@ export default class NiceModal extends Modal {
     this.props = {...props}
 
     this.alpha = 0
+    this.label = "NiceModal"
 
     this.niceTitleContainer = new Container()
     this.niceTitleGlow = new Sprite({

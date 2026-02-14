@@ -1,6 +1,7 @@
 import { gsap } from "gsap/gsap-core"
-import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js"
-import Gui from "./gui"
+import { Rectangle, Sprite, Texture } from "pixi.js"
+import { PixiTree } from "./components/pixi_tree"
+
 import { ROLL_RESULTS, FREE_SPINS } from "./config"
 import NiceModal from "./nice_modal"
 import SensationalModal from "./sensational_modal"
@@ -20,7 +21,7 @@ const ITEM_NAMES = [
   "pentagon"
 ]
 
-export default class GameScene extends Container {
+export default class GameScene extends PixiTree {
   // колонки предметов
   columns = []
   // рамки предметов
@@ -30,7 +31,7 @@ export default class GameScene extends Container {
   isMusicPlayed = false
 
   constructor(props) {
-    super()
+    super(props.treeData)
     this.app = props.app
     this.assets = props.assets
 
@@ -62,24 +63,9 @@ export default class GameScene extends Container {
       volume: 0.3,
     })
 
-    this.logo = new Sprite({
-      label: "OlympLogo",
-      texture: this.assets.olympLogo,
-      anchor: 0.5,
-      x: -240,
-      y: -760,
-    })
-    this.addChild(this.logo)
-
-    this.zeusContainer = new Container({
-      x: 260,
-      y: -468,
-    })
-    let zeus = new Sprite({
-      label: "Zeus",
-      texture: this.assets.zeus,
-      anchor: 0.5,
-    })
+    this.logo = this.getChildByLabel("OlympusLogo")
+    let zeus = this.getChildByLabel("Zeus", true)
+    this.zeusContainer = this.getChildByLabel("ZeusPosition", true)
 
     gsap.to(zeus, {
       y: zeus.position.y + 30,
@@ -88,47 +74,20 @@ export default class GameScene extends Container {
       ease: "sine.inOut",
       duration: 1.2,
     })
-    this.zeusContainer.addChild(zeus)
-    this.addChild(this.zeusContainer)
 
+    this.gameFieldContainer = this.getChildByLabel("GameFieldContainer")
 
-    // -- Game Field
-    this.gameField = new Sprite({
-      texture: this.assets.gameField,
-      anchor: 0.5,
-      y: -200,
-    })
-    this.addChild(this.gameField)
-
-    this.gameFieldContainer = new Container({
-      label: "GameFieldContainer"
-    })
-    this.gameFieldMask = new Graphics()
-    this.gameFieldMask.rect(-506, -550, 1012, 650)
-    this.gameFieldMask.fill("#55ff55")
-    this.addChild(this.gameFieldMask)
-    this.gameFieldContainer.mask = this.gameFieldMask
-    this.addChild(this.gameFieldContainer)
 
     // -- GUI
-    this.gui = new Gui(props)
+    this.gui = this.getChildByLabel("GUI", true)
     this.gui.position.y = 250
-    this.addChild(this.gui)
     this.gui.setValue("spin", this.freeSpin, "")
 
-    this.buttonContainer = new Container({
-      label: "ButtonContainer",
-      y: 600,
-    })
-    this.addChild(this.buttonContainer)
+
+    this.buttonContainer = this.getChildByLabel("ButtonContainer", true)
 
     // -- Start button
-    this.startButton = new Sprite({
-      texture: this.assets.startButton,
-      anchor: 0.5
-    })
-    this.buttonContainer.addChild(this.startButton)
-    this.startButton.eventMode = "static"
+    this.startButton = this.getChildByLabel("StartButton", true)
     this.startButton.on("pointerdown", () => {
       this.onStartButtonPressed()
     })
@@ -141,14 +100,7 @@ export default class GameScene extends Container {
     })
 
     // -- Reroll button
-    this.rerollButton = new Sprite({
-      texture: this.assets.rerollButton,
-      anchor: 0.5,
-      alpha: 0,
-      visible: false
-    })
-    this.buttonContainer.addChild(this.rerollButton)
-    this.rerollButton.eventMode = "static"
+    this.rerollButton = this.getChildByLabel("RerollButton", true)
     this.rerollButton.on("pointerdown", () => {
       this.onRerollButtonPressed()
     })
@@ -156,11 +108,8 @@ export default class GameScene extends Container {
     // -- GameItems
     this.itemTextures = this.createItemTextures()
 
-    this.sensationalModal = new SensationalModal({
-      app: this.app,
-      assets: this.assets,
-    })
-    this.sensationalModal.visible = false
+    this.sensationalModal = this.getChildByLabel("SensationalModal", true)
+    this.niceModal = this.getChildByLabel("NiceModal", true)
   }
 
   startMusic() {
@@ -272,11 +221,6 @@ export default class GameScene extends Container {
 
   async showNiceModal() {
     console.log("show NICE modal")
-    this.niceModal = new NiceModal({
-      app: this.app,
-      assets: this.assets,
-    })
-    this.addChild(this.niceModal)
     this.niceModal.deactivate()
     this.niceModal.zIndex = 1000
     this.niceWinSound.play()

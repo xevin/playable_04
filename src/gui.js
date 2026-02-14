@@ -9,6 +9,7 @@ export default class Gui extends Container {
     super()
     this.app = props.app
     this.assets = props.assets
+    this.label = "GUI"
 
     this.bg = new Sprite({
       texture: this.assets.balanceBackground,
